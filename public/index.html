@@ -1,16 +1,74 @@
-<!DOCTYPE html>
-<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FightFF</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: black;
+            margin-left: 200px;
+            margin-top: 100px;
+        }
+
+        .titre {
+            color: rgb(255, 255, 255);
+            margin-right: 275;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .footer {
+            color: white;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            margin-right: 250;
+            size: 50px;
+        }
+    </style>
 </head>
+
 <body>
-    test
-    <footer>
-        <script src="/socket.io/socket.io.js"></script>
-        <script type="module" src="/index.js"></script>
-    </footer>
+    <h1 class="titre">FFF</h1>
+    <!-- green container div  -->
+    <div style="position: relative; display: inline-block;">
+        <!-- small green container -->
+        <div style="position: absolute; display: flex; width: 100%; align-items: center; padding: 20px;">
+            <!-- player health -->
+            <div style="position:relative; height: 30px; width: 100%; display: flex; justify-content: flex-end;">
+                <div style="background-color: black; height: 30px; width: 100%;"></div>
+                <div id="playerHealth"
+                    style="position: absolute; background: rgb(22, 72, 167); top: 0; right: 0; bottom: 0; width: 100%;">
+                </div>
+            </div>
+            <!-- timer -->
+            <div id="timer"
+                style="background-color: darkgreen;; width: 100px; height: 100px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; top: 0; right: 0;">
+                10</div>
+            <!-- enemy health -->
+            <div style="position:relative; height: 30px; width: 100%;">
+                <div style="background-color: black; height: 30px;"></div>
+                <div id="enemyHealth"
+                    style="position: absolute; background: #663399; top: 0; right: 0; bottom: 0; left: 0;"></div>
+            </div>
+            <div></div>
+        </div>
+        <div id="displayText"
+            style="position: absolute; color: white; align-items: center; justify-content: center; top: 0; right: 0; bottom: 0; left: 0; display: none;">
+            DRAW</div>
+        <canvas></canvas>
+    </div>
+
+
 </body>
-</html>
+<footer>
+    <script src="http://localhost:1706/socket.io/socket.io.js"></script>
+    <script type="text/javascript" src="assets/js/classes.js"></script>
+    <script type="text/javascript" src="assets/js/utils.js"></script>
+    <script type="text/javascript" src="game.js"></script>
+    <p class="footer">By StaiLee</p>
+</footer>
