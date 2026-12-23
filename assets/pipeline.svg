@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-labelledby="pTitle pDesc">
+  <title id="pTitle">Architecture de FightFF — serveur Express, clavier, boucle Canvas et verdict</title>
+  <desc id="pDesc">Flux réel de FightFF : Express sert public/ sur le port 1706, index.html charge les classes Sprite et Fighter, game.js et utils.js, les touches des deux joueurs pilotent la boucle animate et l'arbitrage des collisions met à jour le HUD et le gagnant.</desc>
+  <defs>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#130E1D"/>
+      <stop offset="100%" stop-color="#0C0913"/>
+    </linearGradient>
+    <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.085"/>
+      <stop offset="60%" stop-color="#6D28D9" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#07060B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="packetGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.7"/>
+      <stop offset="40%" stop-color="#A855F7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hexPattern" width="72" height="62.354" patternUnits="userSpaceOnUse">
+      <path d="M 18 0 L 36 0 L 45 15.588 L 36 31.177 L 18 31.177 L 9 15.588 Z M 45 15.588 L 63 15.588 L 72 31.177 L 63 46.765 L 45 46.765 L 36 31.177 Z"
+            fill="none" stroke="#A855F7" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <style>
+      .sans { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; }
+      .title { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 20px; font-weight: 700; fill: #F5F7FA; }
+      .sub { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 15px; font-weight: 400; fill: #B8BCC8; }
+      .mono { font-family: ui-monospace, 'Cascadia Code', 'DejaVu Sans Mono', 'Courier New', monospace; }
+      .accent { font-family: ui-monospace, 'Cascadia Code', 'DejaVu Sans Mono', 'Courier New', monospace; font-size: 15px; fill: #D8B4FE; }
+      .gold { font-family: ui-monospace, 'Cascadia Code', 'DejaVu Sans Mono', 'Courier New', monospace; font-size: 15px; fill: #FCD34D; }
+      .hdr { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 1.4px; fill: #B8BCC8; }
+      .legend { font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif; font-size: 15px; fill: #F5F7FA; }
+      .connector { fill: none; stroke: #A855F7; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 0.88; }
+    </style>
+
+    <path id="flow-http" d="M154 204 L154 296"/>
+    <path id="flow-j1" d="M584 132 L624 132"/>
+    <path id="flow-j2" d="M584 368 L604 368 L604 170 L624 170"/>
+    <path id="flow-anim-phys" d="M754 204 L754 296"/>
+    <path id="flow-anim-hud" d="M884 132 L924 132"/>
+    <path id="flow-phys-win" d="M884 368 L924 368"/>
+    <path id="flow-hud-win" d="M1050 204 L1050 296"/>
+  </defs>
+
+  <rect width="1200" height="520" fill="#07060B"/>
+  <rect width="1200" height="520" fill="url(#hexPattern)"/>
+  <rect width="1200" height="520" fill="url(#bgGlow)"/>
+
+  <line x1="18" y1="42" x2="1182" y2="42" stroke="#A855F7" stroke-opacity="0.22" stroke-width="1"/>
+
+  <rect x="20" y="19" width="8" height="8" fill="#A855F7" transform="rotate(45 24 23)"/>
+  <text x="36" y="30" class="hdr">01 · SERVEUR EXPRESS</text>
+  <rect x="320" y="19" width="8" height="8" fill="#A855F7" transform="rotate(45 324 23)"/>
+  <text x="336" y="30" class="hdr">02 · CLAVIER (KEYDOWN)</text>
+  <rect x="620" y="19" width="8" height="8" fill="#A855F7" transform="rotate(45 624 23)"/>
+  <text x="636" y="30" class="hdr">03 · MOTEUR CANVAS</text>
+  <rect x="920" y="19" width="8" height="8" fill="#F59E0B" transform="rotate(45 924 23)"/>
+  <text x="936" y="30" class="hdr">04 · ARBITRAGE &amp; HUD</text>
+
+  <!-- Paquets lumineux : confinés aux couloirs vides entre les boîtes -->
+  <g>
+    <g>
+      <circle r="13" fill="url(#packetGlow)"/><circle r="4" fill="#A855F7"/><circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="2.4s" begin="-0.2s" repeatCount="indefinite"><mpath href="#flow-http"/></animateMotion>
+    </g>
+    <g>
+      <circle r="13" fill="url(#packetGlow)"/><circle r="4" fill="#A855F7"/><circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="2.4s" begin="-1.4s" repeatCount="indefinite"><mpath href="#flow-http"/></animateMotion>
+    </g>
+    <g>
+      <circle r="13" fill="url(#packetGlow)"/><circle r="4" fill="#A855F7"/><circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="1.9s" begin="-0.4s" repeatCount="indefinite"><mpath href="#flow-j1"/></animateMotion>
+    </g>
+    <g>
+      <circle r="13" fill="url(#packetGlow)"/><circle r="4" fill="#FBBF24"/><circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="3.4s" begin="-0.8s" repeatCount="indefinite"><mpath href="#flow-j2"/></animateMotion>
+    </g>
+    <g>
+      <circle r="13" fill="url(#packetGlow)"/><circle r="4" fill="#FBBF24"/><circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="3.4s" begin="-2.4s" repeatCount="indefinite"><mpath href="#flow-j2"/></animateMotion>
+    </g>
+    <g>
+      <circle r="13" fill="url(#packetGlow)"/><circle r="4" fill="#A855F7"/><circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="2.5s" begin="-1.1s" repeatCount="indefinite"><mpath href="#flow-anim-phys"/></animateMotion>
+    </g>
+    <g>
+      <circle r="13" fill="url(#packetGlow)"/><circle r="4" fill="#A855F7"/><circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="1.8s" begin="-0.6s" repeatCount="indefinite"><mpath href="#flow-anim-hud"/></animateMotion>
+    </g>
+    <g>
+      <circle r="13" fill="url(#packetGlow)"/><circle r="4" fill="#FBBF24"/><circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="2.2s" begin="-1.2s" repeatCount="indefinite"><mpath href="#flow-phys-win"/></animateMotion>
+    </g>
+    <g>
+      <circle r="13" fill="url(#packetGlow)"/><circle r="4" fill="#A855F7"/><circle r="1.7" fill="#F5F7FA"/>
+      <animateMotion dur="2.6s" begin="-0.9s" repeatCount="indefinite"><mpath href="#flow-hud-win"/></animateMotion>
+    </g>
+  </g>
+
+  <!-- Boîtes -->
+  <g>
+    <rect x="24" y="60" width="260" height="144" rx="14" fill="url(#cardGrad)" stroke="#A855F7" stroke-opacity="0.36" stroke-width="1.4"/>
+    <rect x="24" y="60" width="260" height="144" rx="14" fill="none" stroke="#A855F7" stroke-width="1.8">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="0s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="25" y="74" width="3" height="116" rx="1.5" fill="#A855F7"/>
+  </g>
+  <g>
+    <rect x="24" y="296" width="260" height="144" rx="14" fill="url(#cardGrad)" stroke="#A855F7" stroke-opacity="0.36" stroke-width="1.4"/>
+    <rect x="24" y="296" width="260" height="144" rx="14" fill="none" stroke="#A855F7" stroke-width="1.8">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="0.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="25" y="310" width="3" height="116" rx="1.5" fill="#A855F7"/>
+  </g>
+
+  <g>
+    <rect x="324" y="60" width="260" height="144" rx="14" fill="url(#cardGrad)" stroke="#A855F7" stroke-opacity="0.36" stroke-width="1.4"/>
+    <rect x="324" y="60" width="260" height="144" rx="14" fill="none" stroke="#A855F7" stroke-width="1.8">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="0.8s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="325" y="74" width="3" height="116" rx="1.5" fill="#A855F7"/>
+  </g>
+  <g>
+    <rect x="324" y="296" width="260" height="144" rx="14" fill="url(#cardGrad)" stroke="#F59E0B" stroke-opacity="0.36" stroke-width="1.4"/>
+    <rect x="324" y="296" width="260" height="144" rx="14" fill="none" stroke="#FBBF24" stroke-width="1.8">
+      <animate attributeName="stroke-opacity" values="0.12;0.65;0.12" dur="4.8s" begin="1.2s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="325" y="310" width="3" height="116" rx="1.5" fill="#F59E0B"/>
+  </g>
+
+  <g>
+    <rect x="624" y="60" width="260" height="144" rx="14" fill="url(#cardGrad)" stroke="#A855F7" stroke-opacity="0.36" stroke-width="1.4"/>
+    <rect x="624" y="60" width="260" height="144" rx="14" fill="none" stroke="#A855F7" stroke-width="1.8">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="1.6s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="625" y="74" width="3" height="116" rx="1.5" fill="#A855F7"/>
+  </g>
+  <g>
+    <rect x="624" y="296" width="260" height="144" rx="14" fill="url(#cardGrad)" stroke="#A855F7" stroke-opacity="0.36" stroke-width="1.4"/>
+    <rect x="624" y="296" width="260" height="144" rx="14" fill="none" stroke="#A855F7" stroke-width="1.8">
+      <animate attributeName="stroke-opacity" values="0.12;0.72;0.12" dur="4.8s" begin="2s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="625" y="310" width="3" height="116" rx="1.5" fill="#A855F7"/>
+  </g>
+
+  <g>
+    <rect x="924" y="60" width="252" height="144" rx="14" fill="url(#cardGrad)" stroke="#F59E0B" stroke-opacity="0.36" stroke-width="1.4"/>
+    <rect x="924" y="60" width="252" height="144" rx="14" fill="none" stroke="#FBBF24" stroke-width="1.8">
+      <animate attributeName="stroke-opacity" values="0.12;0.65;0.12" dur="4.8s" begin="2.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="925" y="74" width="3" height="116" rx="1.5" fill="#F59E0B"/>
+  </g>
+  <g>
+    <rect x="924" y="296" width="252" height="144" rx="14" fill="url(#cardGrad)" stroke="#F59E0B" stroke-opacity="0.36" stroke-width="1.4"/>
+    <rect x="924" y="296" width="252" height="144" rx="14" fill="none" stroke="#FBBF24" stroke-width="1.8">
+      <animate attributeName="stroke-opacity" values="0.12;0.65;0.12" dur="4.8s" begin="2.8s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="925" y="310" width="3" height="116" rx="1.5" fill="#F59E0B"/>
+  </g>
+
+  <!-- Textes fixes dans les boîtes -->
+  <g class="sans">
+    <text x="40" y="90" class="title">Serveur Express</text>
+    <text x="40" y="116" class="accent">src/index.js · :1706</text>
+    <text x="40" y="144" class="sub">express.static("assets")</text>
+    <text x="40" y="168" class="sub">express.static("public")</text>
+    <text x="40" y="192" class="sub">Socket.IO : log socket.id</text>
+
+    <text x="40" y="326" class="title">Page &amp; scripts client</text>
+    <text x="40" y="352" class="accent">public/index.html</text>
+    <text x="40" y="378" class="sub">Charge classes.js, utils.js</text>
+    <text x="40" y="402" class="sub">game.js + socket.io.js</text>
+    <text x="40" y="426" class="gold">Canvas 1440 × 480</text>
+
+    <text x="340" y="90" class="title">Joueur 1 · King</text>
+    <text x="340" y="116" class="accent">Q · D · Z · Espace</text>
+    <text x="340" y="144" class="sub">Q / D : vx = −3 / +3 px</text>
+    <text x="340" y="168" class="sub">Z : saut (vy = −8)</text>
+    <text x="340" y="192" class="sub">Attack.png · 4 frames</text>
+
+    <text x="340" y="326" class="title">Joueur 2 · Wizzard</text>
+    <text x="340" y="352" class="gold">← · → · ↑ · ↓</text>
+    <text x="340" y="378" class="sub">← / → : vx = −3 / +3 px</text>
+    <text x="340" y="402" class="sub">↑ : saut (vy = −8)</text>
+    <text x="340" y="426" class="sub">Attack1.png · 8 frames</text>
+
+    <text x="640" y="90" class="title">Boucle animate()</text>
+    <text x="640" y="116" class="accent">requestAnimationFrame</text>
+    <text x="640" y="144" class="sub">background.update()</text>
+    <text x="640" y="168" class="sub">player / enemy.update()</text>
+    <text x="640" y="192" class="sub">Sprites : idle…attack</text>
+
+    <text x="640" y="326" class="title">Physique &amp; hitbox</text>
+    <text x="640" y="352" class="sub">Gravité 0.2 · sol y = 280</text>
+    <text x="640" y="378" class="sub">attackBox 100×50 · AABB</text>
+    <text x="640" y="402" class="sub">Fenêtre attaque : 100 ms</text>
+    <text x="640" y="426" class="sub">Impact : −10 PV par hit</text>
+
+    <text x="940" y="90" class="title">Vie &amp; chrono</text>
+    <text x="940" y="116" class="accent">#playerHealth</text>
+    <text x="940" y="144" class="sub">#enemyHealth · width %</text>
+    <text x="940" y="168" class="sub">Timer 30 s (pas de 1 s)</text>
+    <text x="940" y="192" class="sub">Mise à jour DOM directe</text>
+
+    <text x="940" y="326" class="title">Verdict du round</text>
+    <text x="940" y="352" class="sub">PV ≤ 0 ou timer = 0</text>
+    <text x="940" y="380" class="gold">PLAYER 1 / 2 WINS</text>
+    <text x="940" y="406" class="gold">DRAW</text>
+    <text x="940" y="430" class="sub">#displayText en flex</text>
+  </g>
+
+  <!-- Connecteurs et flèches dans les couloirs -->
+  <g class="connector">
+    <path d="M154 206 L154 290" stroke-dasharray="5 5"/>
+    <path d="M586 132 L618 132"/>
+    <path d="M586 368 L604 368 L604 170 L618 170" stroke="#F59E0B" stroke-opacity="0.8"/>
+    <path d="M754 206 L754 290"/>
+    <path d="M886 132 L918 132"/>
+    <path d="M886 368 L918 368"/>
+    <path d="M1050 206 L1050 290" stroke="#F59E0B" stroke-opacity="0.8"/>
+  </g>
+  <g fill="#A855F7">
+    <polygon points="149,288 159,288 154,296"/>
+    <polygon points="616,127 616,137 624,132"/>
+    <polygon points="616,165 616,175 624,170"/>
+    <polygon points="749,288 759,288 754,296"/>
+    <polygon points="916,127 916,137 924,132"/>
+  </g>
+  <g fill="#FBBF24">
+    <polygon points="916,363 916,373 924,368"/>
+    <polygon points="1045,288 1055,288 1050,296"/>
+  </g>
+
+  <!-- Légende -->
+  <circle cx="30" cy="488" r="11" fill="url(#packetGlow)"/>
+  <circle cx="30" cy="488" r="4" fill="#A855F7"/>
+  <text x="46" y="493" class="legend">état du jeu en local (1 frame)</text>
+
+  <line x1="300" y1="488" x2="328" y2="488" stroke="#A855F7" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="340" y="493" class="legend">livraison HTTP statique</text>
+
+  <line x1="568" y1="488" x2="596" y2="488" stroke="#F59E0B" stroke-width="2"/>
+  <text x="608" y="493" class="legend">2 joueurs sur 1 clavier · pas de netcode</text>
+</svg>
